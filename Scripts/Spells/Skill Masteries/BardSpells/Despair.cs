@@ -81,7 +81,7 @@ namespace Server.Spells.SkillMasteries
 
                 int rounds = 5 + (int)((double)BaseSkillBonus * .75);
 
-                m_StatMod = (int)((BaseSkillBonus * 2) + CollectiveBonus);
+                m_StatMod = Math.Max(0, (int)((BaseSkillBonus * 2) + CollectiveBonus));
                 m_Damage = (int)((BaseSkillBonus * 4.5) + (CollectiveBonus * 2));
                 m_Rounds = 5 + (int)((BaseSkillBonus * .75) + (CollectiveBonus / 2));
 
@@ -103,7 +103,7 @@ namespace Server.Spells.SkillMasteries
 
 		public override void AddStatMods()
 		{
-			int offset = m_StatMod;
+			int offset = -m_StatMod;
 			
 			if(Target != null)
 				Target.AddStatMod(new StatMod(StatType.Str, ModName, offset, TimeSpan.Zero));
@@ -118,6 +118,9 @@ namespace Server.Spells.SkillMasteries
         public override bool OnTick()
         {
             bool tick = base.OnTick();
+
+            if (!tick)
+                return false;
 
             if (Target == null || !Caster.InRange(Target.Location, PartyRange))
                 return false;
